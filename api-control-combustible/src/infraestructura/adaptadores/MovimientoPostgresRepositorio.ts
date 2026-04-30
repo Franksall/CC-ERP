@@ -17,7 +17,11 @@ export class MovimientoPostgresRepositorio implements MovimientoRepositorio {
     entidad.tipo = movimiento.tipo;
     entidad.cantidad = movimiento.cantidad;
     entidad.fecha = movimiento.fecha;
-    entidad.placaTrailer = movimiento.placaTrailer;
+    
+    // <-- AGREGA ESTAS 3 LÍNEAS -->
+    entidad.placaTrailer = movimiento.placaTrailer || undefined;
+    entidad.operador = movimiento.operador || 'SISTEMA';
+    entidad.ubicacion = movimiento.ubicacion || 'Sede Principal';
 
     await this.repositorioOrm.save(entidad);
   }

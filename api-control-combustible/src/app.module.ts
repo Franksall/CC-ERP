@@ -1,3 +1,6 @@
+import { JwtModule, JwtService } from '@nestjs/jwt';
+import { IniciarSesion } from './aplicacion/casos_uso/IniciarSesion';
+
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DespachosController } from './infraestructura/controladores/Despachos.controller';
@@ -10,17 +13,18 @@ import { ManifiestosController } from './infraestructura/controladores/Manifiest
 import { TanquesController } from './infraestructura/controladores/Tanques.controller';
 import { ListarTanques } from './aplicacion/casos_uso/ListarTanques';
 
-
-
-// 1. Importamos todas las Entidades ORM (Nuestras tablas de Postgres)
+// 1. Importamos las Entidades (Agregamos UsuarioEntity)
 import { TanqueMovilEntity } from './infraestructura/adaptadores/orm/TanqueMovil.entity';
 import { MovimientoEntity } from './infraestructura/adaptadores/orm/Movimiento.entity';
-import { ManifiestoEntity } from './infraestructura/adaptadores/orm/Manifiesto.entity'; // <-- NUEVO
+import { ManifiestoEntity } from './infraestructura/adaptadores/orm/Manifiesto.entity';
+import { UsuarioEntity } from './infraestructura/adaptadores/orm/Usuario.entity'; // <-- NUEVO
+import { AuthController } from './infraestructura/controladores/Auth.controller';
 
-// 2. Importamos los Adaptadores de Postgres (Nuestra implementación real)
+// 2. Importamos los Adaptadores (Agregamos UsuarioPostgresRepositorio)
 import { TanqueMovilPostgresRepositorio } from './infraestructura/adaptadores/TanqueMovilPostgresRepositorio';
 import { MovimientoPostgresRepositorio } from './infraestructura/adaptadores/MovimientoPostgresRepositorio';
-import { ManifiestoPostgresRepositorio } from './infraestructura/adaptadores/ManifiestoPostgresRepositorio'; // <-- NUEVO
+import { ManifiestoPostgresRepositorio } from './infraestructura/adaptadores/ManifiestoPostgresRepositorio';
+import { UsuarioPostgresRepositorio } from './infraestructura/adaptadores/UsuarioPostgresRepositorio'; // <-- NUEVO
 
 @Module({
   imports: [
@@ -29,21 +33,29 @@ import { ManifiestoPostgresRepositorio } from './infraestructura/adaptadores/Man
       host: 'localhost',
       port: 5432,
       username: 'postgres',
-      password: 'postgres', // Tu contraseña de PostgreSQL
+      password: 'postgres', 
       database: 'control_combustible',
-      entities: [TanqueMovilEntity, MovimientoEntity, ManifiestoEntity], // <-- Agregamos la tabla de manifiestos
-      synchronize: true, // Esto creará la tabla automáticamente al arrancar
+      // Agregamos UsuarioEntity a la lista global
+      entities: [TanqueMovilEntity, MovimientoEntity, ManifiestoEntity, UsuarioEntity], // <-- NUEVO
+      synchronize: true, 
     }),
-    TypeOrmModule.forFeature([TanqueMovilEntity, MovimientoEntity, ManifiestoEntity]), // <-- Registramos la entidad
+    // Registramos UsuarioEntity para que esté disponible en los repositorios
+    TypeOrmModule.forFeature([TanqueMovilEntity, MovimientoEntity, ManifiestoEntity, UsuarioEntity]), // <-- NUEVO
+    JwtModule.register({
+      global: true,
+      secret: 'MI_SUPER_SECRETO_ERP_2026', // En producción esto va en el .env
+      signOptions: { expiresIn: '8h' }, // El token expira en 8 horas
+    }),
   ],
-  controllers: [DespachosController,ManifiestosController,TanquesController],
+  controllers: [DespachosController, ManifiestosController, TanquesController,AuthController],
   providers: [
-    // 3. CONFIGURACIÓN DE REPOSITORIOS (Todos apuntando ahora a PostgreSQL)
     { provide: 'TanqueRepositorioToken', useClass: TanqueMovilPostgresRepositorio },
     { provide: 'MovimientoRepositorioToken', useClass: MovimientoPostgresRepositorio },
-    { provide: 'ManifiestoRepositorioToken', useClass: ManifiestoPostgresRepositorio }, // <-- ¡ADIÓS AL REPOSITORIO EN MEMORIA!
+    { provide: 'ManifiestoRepositorioToken', useClass: ManifiestoPostgresRepositorio },
+    // 3. REGISTRAMOS EL REPOSITORIO DE USUARIOS
+    { provide: 'UsuarioRepositorioToken', useClass: UsuarioPostgresRepositorio }, // <-- NUEVO
 
-    // Casos de Uso (Se mantienen intactos, cumpliendo la Arquitectura Hexagonal)
+    // Casos de Uso
     {
       provide: RealizarDespacho,
       useFactory: (tRepo: any, mRepo: any, manRepo: any) => new RealizarDespacho(tRepo, mRepo, manRepo),
@@ -73,6 +85,12 @@ import { ManifiestoPostgresRepositorio } from './infraestructura/adaptadores/Man
       provide: ListarTanques,
       useFactory: (tRepo: any) => new ListarTanques(tRepo),
       inject: ['TanqueRepositorioToken'],
+    },
+    
+    {
+      provide: IniciarSesion,
+      useFactory: (uRepo: any, jwtService: JwtService) => new IniciarSesion(uRepo, jwtService),
+      inject: ['UsuarioRepositorioToken', JwtService], // <-- AQUÍ ESTÁ EL CAMBIO CLAVE
     },
   ],
 })

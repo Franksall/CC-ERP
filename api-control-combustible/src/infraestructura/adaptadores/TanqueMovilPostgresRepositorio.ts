@@ -20,7 +20,8 @@ export class TanqueMovilPostgresRepositorio implements TanqueMovilRepositorio {
       entidad.id,
       entidad.codigoBus,
       Number(entidad.capacidadMaxima), 
-      Number(entidad.saldoActual)
+      Number(entidad.saldoActual),
+      entidad.ubicacionActual
     );
   }
 
@@ -40,7 +41,7 @@ export class TanqueMovilPostgresRepositorio implements TanqueMovilRepositorio {
     
     // Mapeamos de la BD a nuestra Entidad de Dominio
     return entidades.map(
-      (e) => new TanqueMovil(e.id, e.codigoBus, e.saldoActual, e.capacidadMaxima)
+      (e) => new TanqueMovil(e.id, e.codigoBus, e.saldoActual, e.capacidadMaxima, e.ubicacionActual)
     );
   }
   

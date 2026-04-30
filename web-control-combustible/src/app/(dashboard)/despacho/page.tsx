@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useTanque } from "../../context/TanqueContext"; // <-- 1. Importamos el contexto del Tótem
+import { useTanque } from "../../../context/TanqueContext"; // <-- 1. Importamos el contexto del Tótem
 
 export default function DespachoPage() {
   const [manifiestoId, setManifiestoId] = useState("");
@@ -20,15 +20,24 @@ export default function DespachoPage() {
     }
 
     try {
-      // <-- 3. Enviamos el despacho al Tótem correcto
+      // 1. Sacamos el Pase VIP de la memoria del navegador
+      const token = localStorage.getItem('token');
+
+      if (!token) {
+        toast.error("Sesión expirada o no iniciada. Por favor, vuelve a iniciar sesión.");
+        return;
+      }
+
+      // 2. Enviamos el despacho al Tótem correcto CON EL TOKEN
       const res = await fetch(`http://localhost:3000/tanques/${tanqueSeleccionado}/despachos`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}` // <-- ¡AQUÍ ENTRA EL GUARDIA!
+        },
         body: JSON.stringify({ 
           cantidad: Number(cantidad),
           manifiestoId: manifiestoId,
-          // Nota: Para que esta placa se guarde, en el futuro debemos agregar 
-          // la columna 'placaTrailer' a tu tabla de Movimientos en el Backend.
           placaTrailer: placaTrailer 
         }),
       });

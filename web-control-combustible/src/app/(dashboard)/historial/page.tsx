@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useTanque } from "../../context/TanqueContext";
+import { useTanque } from "../../../context/TanqueContext";
 
 export default function HistorialPage() {
   const [movimientos, setMovimientos] = useState<any[]>([]);
@@ -67,6 +67,8 @@ export default function HistorialPage() {
               <tr>
                 <th className="py-4 px-6 border-b text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Fecha y Hora</th>
                 <th className="py-4 px-6 border-b text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Tipo Operación</th>
+                <th className="py-4 px-6 border-b text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Operador</th>
+                <th className="py-4 px-6 border-b text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Ubicación</th>
                 <th className="py-4 px-6 border-b text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Vehículo / Destino</th>
                 <th className="py-4 px-6 border-b text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Volumen</th>
               </tr>
@@ -74,10 +76,9 @@ export default function HistorialPage() {
             <tbody className="divide-y divide-gray-100">
               {cargando ? (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-slate-500 animate-pulse">Cargando registros...</td>
+                  <td colSpan={5} className="py-8 text-center text-slate-500 animate-pulse">Cargando registros...</td>
                 </tr>
               ) : movimientosPaginados.length > 0 ? (
-                // <-- USAMOS movimientosPaginados EN LUGAR DEL ARRAY COMPLETO
                 movimientosPaginados.map((mov, index) => (
                   <tr key={index} className="hover:bg-slate-50 transition-colors">
                     <td className="py-4 px-6 text-sm text-slate-700 font-medium">
@@ -90,6 +91,12 @@ export default function HistorialPage() {
                         {mov.tipo}
                       </span>
                     </td>
+                    <td className="py-4 px-6 text-sm text-slate-700 font-bold uppercase">
+                      {mov.operador ? mov.operador : <span className="text-gray-400 font-normal">SISTEMA</span>}
+                    </td>
+                    <td className="py-4 px-6 text-sm text-slate-600 font-medium">
+                      {mov.ubicacion ? mov.ubicacion : <span className="text-gray-400 font-normal">Sede Principal</span>}
+                    </td>
                     <td className="py-4 px-6 text-sm text-slate-600 font-mono font-bold">
                       {mov.placaTrailer ? mov.placaTrailer : <span className="text-gray-400 font-sans font-normal">N/A (Ingreso)</span>}
                     </td>
@@ -100,14 +107,13 @@ export default function HistorialPage() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-slate-500">No hay movimientos registrados para este Tótem.</td>
+                  <td colSpan={5} className="py-8 text-center text-slate-500">No hay movimientos registrados para este Tótem.</td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
 
-        {/* <-- 4. BARRA DE CONTROLES DE PAGINACIÓN */}
         {!cargando && movimientos.length > 0 && (
           <div className="flex items-center justify-between border-t border-gray-200 bg-white pt-6 mt-4">
             <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">

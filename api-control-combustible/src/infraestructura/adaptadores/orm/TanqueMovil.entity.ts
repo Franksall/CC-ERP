@@ -13,4 +13,7 @@ export class TanqueMovilEntity {
 
   @Column({ type: 'float' })
   capacidadMaxima!: number;
+  
+  @Column({ type: 'varchar', length: 150, default: 'Base Principal (Cerro Colorado)' })
+  ubicacionActual!: string;
 }

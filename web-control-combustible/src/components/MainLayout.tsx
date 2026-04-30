@@ -1,11 +1,37 @@
 "use client";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Toaster } from "sonner";
 import SelectorBus from "./SelectorBus";
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const [sidebarAbierta, setSidebarAbierta] = useState(true);
+  const [usuario, setUsuario] = useState<{ nombre: string; rol: string } | null>(null); 
+  const router = useRouter();
+  useEffect(() => {
+    // 1. Verificamos si estamos en el cliente (navegador)
+    if (typeof window !== "undefined") {
+      const storedUser = localStorage.getItem("usuario");
+      const token = localStorage.getItem("token");
+
+      // 2. Si no hay token, redirigimos al login (Protección básica de ruta)
+      if (!token) {
+        router.push("/");
+        return;
+      }
+
+      // 3. Si hay usuario guardado, lo cargamos en el estado
+      if (storedUser) {
+        setUsuario(JSON.parse(storedUser));
+      }
+    }
+  }, [router]);
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("usuario");
+    router.push("/");
+  };
 
   return (
     <div className="h-screen flex bg-[#0f172a] text-slate-200 overflow-hidden">
@@ -39,7 +65,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             
             <div className="px-4">
               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 ml-2">General</p>
-              <Link href="/" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-blue-600/20 transition-all group">
+              <Link href="/inicio" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-blue-600/20 transition-all group">
                 <div className="bg-slate-800 p-2 rounded-lg group-hover:bg-blue-500/30 transition-colors shadow-sm">📊</div>
                 <span className="text-sm font-medium">Dashboard Principal</span>
               </Link>
@@ -113,8 +139,32 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
               <span className="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full animate-pulse"></span>
             </button>
-            <div className="w-8 h-8 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center text-xs font-bold shadow-lg">
-              AD
+            
+            {/* Información del Usuario y Logout */}
+            <div className="flex items-center gap-3">
+              <div className="text-right hidden sm:block">
+                <p className="text-sm font-semibold text-slate-200">
+                  {usuario ? usuario.nombre : "Cargando..."}
+                </p>
+                <p className="text-xs text-slate-400">
+                  {usuario ? usuario.rol : ""}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-sm font-bold text-blue-400 shadow-lg">
+                {/* Calcula las iniciales: Ej: "EL JEFE" -> "EJ" */}
+                {usuario ? usuario.nombre.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase() : "U"}
+              </div>
+              
+              {/* Botón de Cerrar Sesión */}
+              <button 
+                onClick={handleLogout}
+                className="ml-2 p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                title="Cerrar Sesión"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+              </button>
             </div>
           </div>
         </header>

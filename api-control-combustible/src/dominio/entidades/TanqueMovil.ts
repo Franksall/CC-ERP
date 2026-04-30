@@ -4,6 +4,7 @@ export class TanqueMovil {
     public readonly codigo: string,
     public capacidadMaxima: number,
     public saldoActual: number,
+    public readonly ubicacionActual: string,
   ) {}
 
   // REGLA DE NEGOCIO 1: Ingreso de combustible

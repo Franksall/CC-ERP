@@ -7,16 +7,16 @@ export class RealizarDespacho {
   constructor(
     private readonly tanqueRepositorio: TanqueMovilRepositorio,
     private readonly movimientoRepositorio: MovimientoRepositorio,
-    private readonly manifiestoRepositorio: ManifiestoRepositorio // <-- Inyectamos el nuevo puerto
+    private readonly manifiestoRepositorio: ManifiestoRepositorio
   ) {}
 
-  // <-- CAMBIO 1: Agregamos placaTrailer como parámetro
-  async ejecutar(tanqueId: string, cantidad: number, manifiestoId: string, placaTrailer: string): Promise<void> {
+  // <-- CAMBIO 1: Agregamos "operador: string" al final
+  async ejecutar(tanqueId: string, cantidad: number, manifiestoId: string, placaTrailer: string, operador: string): Promise<void> {
+    
     // 1. Buscamos y validamos el manifiesto PRIMERO
     const manifiesto = await this.manifiestoRepositorio.buscarPorId(manifiestoId);
     if (!manifiesto) throw new Error('El manifiesto especificado no existe.');
     
-    // Esto lanzará error si ya se usó o si la cantidad no coincide
     manifiesto.validarParaDespacho(cantidad);
 
     // 2. Buscamos y validamos el tanque
@@ -39,7 +39,8 @@ export class RealizarDespacho {
       TipoMovimiento.DESPACHO,
       cantidad,
       new Date(),
-      placaTrailer // <-- CAMBIO 2: Pasamos la placa al crear el historial
+      placaTrailer,
+      operador // <-- CAMBIO 2: Pasamos el nombre del operador al historial
     );
     await this.movimientoRepositorio.guardar(nuevoMovimiento);
   }

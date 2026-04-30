@@ -21,4 +21,10 @@ export class MovimientoEntity {
   // Es opcional (nullable) porque los Abastecimientos no tendrán placa, solo los Despachos.
   @Column({ nullable: true })
   placaTrailer?: string;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  operador!: string; // Guardará el nombre del usuario (Ej: "J. Pérez")
+
+  @Column({ type: 'varchar', length: 150, nullable: true })
+  ubicacion!: string;
 }

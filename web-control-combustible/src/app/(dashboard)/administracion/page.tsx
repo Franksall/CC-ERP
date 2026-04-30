@@ -9,9 +9,21 @@ export default function AdministracionPage() {
   const manejarEmision = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch("http://localhost:3000/administracion", {
+      // 1. Sacamos el Pase VIP (Token) de la memoria
+      const token = localStorage.getItem("token");
+      
+      if (!token) {
+        toast.error("Sesión expirada. Por favor, vuelve a iniciar sesión.");
+        return;
+      }
+
+      // 2. Apuntamos a la ruta correcta (/manifiestos) Y enviamos el Token
+      const res = await fetch("http://localhost:3000/manifiestos", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
         body: JSON.stringify({ 
           codigo: codigo,
           cantidadAutorizada: Number(cantidad)

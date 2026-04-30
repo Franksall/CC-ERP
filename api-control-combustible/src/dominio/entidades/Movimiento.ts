@@ -10,6 +10,9 @@ export class Movimiento {
     public readonly tipo: TipoMovimiento,
     public readonly cantidad: number,
     public readonly fecha: Date,
-    public readonly placaTrailer?: string
+    public readonly placaTrailer?: string,
+    public readonly operador?: string, 
+    public readonly ubicacion?: string,
+    
   ) {}
 }
