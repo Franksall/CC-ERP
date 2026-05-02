@@ -19,6 +19,7 @@ import { MovimientoEntity } from './infraestructura/adaptadores/orm/Movimiento.e
 import { ManifiestoEntity } from './infraestructura/adaptadores/orm/Manifiesto.entity';
 import { UsuarioEntity } from './infraestructura/adaptadores/orm/Usuario.entity'; // <-- NUEVO
 import { AuthController } from './infraestructura/controladores/Auth.controller';
+import { CrearTanque } from './aplicacion/casos_uso/CrearTanque';
 
 // 2. Importamos los Adaptadores (Agregamos UsuarioPostgresRepositorio)
 import { TanqueMovilPostgresRepositorio } from './infraestructura/adaptadores/TanqueMovilPostgresRepositorio';
@@ -84,6 +85,11 @@ import { UsuarioPostgresRepositorio } from './infraestructura/adaptadores/Usuari
     {
       provide: ListarTanques,
       useFactory: (tRepo: any) => new ListarTanques(tRepo),
+      inject: ['TanqueRepositorioToken'],
+    },
+    {
+      provide: CrearTanque,
+      useFactory: (tRepo: any) => new CrearTanque(tRepo),
       inject: ['TanqueRepositorioToken'],
     },
     

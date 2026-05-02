@@ -40,7 +40,8 @@ export class RealizarDespacho {
       cantidad,
       new Date(),
       placaTrailer,
-      operador // <-- CAMBIO 2: Pasamos el nombre del operador al historial
+      operador, // <-- CAMBIO 2: Pasamos el nombre del operador al historial
+      tanque.ubicacionActual
     );
     await this.movimientoRepositorio.guardar(nuevoMovimiento);
   }

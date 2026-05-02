@@ -1,4 +1,4 @@
-import { IsString, MinLength } from 'class-validator';
+import { IsString, MinLength, IsOptional } from 'class-validator';
 
 export class RegistroUsuarioDto {
   @IsString()
@@ -10,4 +10,9 @@ export class RegistroUsuarioDto {
 
   @IsString()
   nombres!: string;
+
+  // <-- AGREGAMOS ESTO PARA QUE ACEPTE EL ROL DESDE POSTMAN
+  @IsOptional()
+  @IsString()
+  rol?: string; 
 }

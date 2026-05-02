@@ -11,38 +11,45 @@ export class TanqueMovilPostgresRepositorio implements TanqueMovilRepositorio {
   ) {}
 
   async buscarPorId(id: string): Promise<TanqueMovil | null> {
-    // 1. Buscamos en la base de datos real
     const entidad = await this.repositorioOrm.findOneBy({ id });
     if (!entidad) return null;
 
-    // 2. Convertimos el dato de la BD a nuestra Entidad Pura de Dominio
+    // ORDEN CORRECTO: id, codigo, capacidad, saldo, estado, ubicacion
     return new TanqueMovil(
       entidad.id,
       entidad.codigoBus,
       Number(entidad.capacidadMaxima), 
       Number(entidad.saldoActual),
+      entidad.estaActivo ?? true, // Agregamos el estado (usa el campo de tu entity o true por defecto)
       entidad.ubicacionActual
     );
   }
 
   async guardar(tanque: TanqueMovil): Promise<void> {
-    // 1. Convertimos nuestra Entidad Pura al formato de TypeORM
     const entidad = new TanqueMovilEntity();
     entidad.id = tanque.id;
     entidad.codigoBus = tanque.codigo; 
     entidad.saldoActual = tanque.saldoActual;
     entidad.capacidadMaxima = tanque.capacidadMaxima;
+    entidad.estaActivo = tanque.estado; // Asegúrate de guardar el estado también
+    entidad.ubicacionActual = tanque.ubicacionActual;
 
-    // 2. Guardamos en PostgreSQL
     await this.repositorioOrm.save(entidad);
   }
+
   async obtenerTodos(): Promise<TanqueMovil[]> {
-    const entidades = await this.repositorioOrm.find(); // Trae todos los registros
+    const entidades = await this.repositorioOrm.find();
     
-    // Mapeamos de la BD a nuestra Entidad de Dominio
+    // Mapeamos respetando los 6 argumentos
     return entidades.map(
-      (e) => new TanqueMovil(e.id, e.codigoBus, e.saldoActual, e.capacidadMaxima, e.ubicacionActual)
+      (e) => new TanqueMovil(
+        e.id, 
+        e.codigoBus, 
+        Number(e.capacidadMaxima), 
+        Number(e.saldoActual), 
+        e.estaActivo ?? true, 
+        e.ubicacionActual
+      )
     );
   }
-  
 }

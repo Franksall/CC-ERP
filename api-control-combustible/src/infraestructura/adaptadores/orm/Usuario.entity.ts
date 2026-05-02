@@ -2,7 +2,8 @@ import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn } from 'typeor
 
 export enum RolUsuario {
   ADMINISTRADOR = 'ADMINISTRADOR',
-  OPERADOR = 'OPERADOR',
+  DESPACHADOR = 'DESPACHADOR', 
+  ALMACEN = 'ALMACEN'          
 }
 
 @Entity('usuarios')
@@ -22,7 +23,7 @@ export class UsuarioEntity {
   @Column({
     type: 'enum',
     enum: RolUsuario,
-    default: RolUsuario.OPERADOR,
+    default: RolUsuario.DESPACHADOR,
   })
   rol!: RolUsuario;
 

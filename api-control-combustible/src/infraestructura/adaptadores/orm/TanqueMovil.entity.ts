@@ -16,4 +16,6 @@ export class TanqueMovilEntity {
   
   @Column({ type: 'varchar', length: 150, default: 'Base Principal (Cerro Colorado)' })
   ubicacionActual!: string;
+  @Column({ default: true })
+  estaActivo!: boolean;
 }

@@ -45,4 +45,26 @@ export class AuthController {
 
     return { message: 'Administrador creado con éxito en PostgreSQL' };
   }
+
+  @Post('crear') // <-- NUEVO ENDPOINT PARA TRABAJADORES
+  async crearUsuario(@Body() dto: RegistroUsuarioDto) {
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(dto.password, salt);
+
+    // Si nos mandan un rol, lo usamos. Si no, por defecto será DESPACHADOR
+    // Usamos 'as any' o 'as Rol' para que TypeScript no se queje con el Enum
+    const rolAsignado = dto.rol ? (dto.rol as any) : 'DESPACHADOR';
+
+    const nuevoUsuario = new Usuario(
+      uuid(),
+      dto.username,
+      dto.nombres,
+      rolAsignado,
+      passwordHash
+    );
+
+    await this.usuarioRepo.guardar(nuevoUsuario);
+
+    return { message: `Usuario ${dto.nombres} creado con rol ${rolAsignado}` };
+  }
 }
