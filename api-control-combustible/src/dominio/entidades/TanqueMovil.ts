@@ -4,7 +4,7 @@ export class TanqueMovil {
     public readonly codigo: string,
     public capacidadMaxima: number,
     public saldoActual: number,
-    public readonly estado: boolean, // <-- ¿Quizás pide esto?
+    public readonly estado: boolean, 
     public readonly ubicacionActual: string
   ) {}
 

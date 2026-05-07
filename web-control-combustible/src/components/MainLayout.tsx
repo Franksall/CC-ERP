@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Toaster } from "sonner";
-import SelectorBus from "./SelectorBus";
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const [sidebarAbierta, setSidebarAbierta] = useState(true);
@@ -51,9 +50,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
 
-          <div className="bg-[#1e293b] border-b border-slate-700/50">
-            <SelectorBus />
-          </div>
+          {/* EL SELECTOR GLOBAL FUE ELIMINADO DE AQUÍ PARA EVITAR ERRORES DE UX */}
 
           <nav className="flex-1 overflow-y-auto py-6 space-y-6 scrollbar-thin scrollbar-thumb-slate-700">
             
@@ -97,18 +94,34 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
               <>
                 <div className="px-4">
                   <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 ml-2">Auditoría</p>
-                  <Link href="/historial" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-purple-600/20 transition-all group">
+                  
+                  {/* Link original de Historial */}
+                  <Link href="/historial" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-purple-600/20 transition-all group mb-1">
                     <div className="bg-slate-800 p-2 rounded-lg group-hover:bg-purple-500/30 transition-colors shadow-sm">📋</div>
                     <span className="text-sm font-medium">Historial Movimientos</span>
                   </Link>
+
+                  {/* NUEVO LINK: CORTE DE CONTROL */}
+                  <Link href="/corte-control" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-cyan-600/20 transition-all group">
+                    <div className="bg-slate-800 p-2 rounded-lg group-hover:bg-cyan-500/30 transition-colors shadow-sm">⚖️</div>
+                    <span className="text-sm font-medium">Corte de Control</span>
+                  </Link>
+                
+
+                  <Link href="/historial-cortes" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-teal-600/20 transition-all group">
+                    <div className="bg-slate-800 p-2 rounded-lg group-hover:bg-teal-500/30 transition-colors shadow-sm">🧾</div>
+                    <span className="text-sm font-medium">Historial de Cortes</span>
+                  </Link>
                 </div>
-                <div className="px-4">
+
+                <div className="px-4 mt-6">
                   <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 ml-2">Administración</p>
                   <Link href="/administracion" className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-amber-600/20 transition-all group">
                     <div className="bg-slate-800 p-2 rounded-lg group-hover:bg-amber-500/30 transition-colors shadow-sm">🛡️</div>
                     <span className="text-sm font-medium">Gestión Manifiestos</span>
                   </Link>
                 </div>
+                
               </>
             )}
 
